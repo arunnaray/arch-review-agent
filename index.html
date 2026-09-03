@@ -1,316 +1,106 @@
-<title>Ecosystem Discovery Console</title>
+<title>Digital Workplace Ecosystem Console</title>
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 
 <style>
-  /* ---------- tokens ---------- */
   :root{
-    --paper:#eef1f0;
-    --surface:#ffffff;
-    --surface-sunken:#e4e8e7;
-    --border:#d3d9d8;
-    --ink:#1a2230;
-    --ink-soft:#4c5a6c;
-    --ink-faint:#7c8894;
-
-    --accent:#2f5fa8;
-    --accent-ink:#1c3d73;
-    --accent-soft:#dde6f3;
-
-    --good:#2f7d52;
-    --good-soft:#dcefe2;
-    --warn:#a9701c;
-    --warn-soft:#f4e6cc;
-    --bad:#b6402f;
-    --bad-soft:#f6ddd7;
-
+    --paper:#eef1f0; --surface:#ffffff; --surface-sunken:#e4e8e7; --border:#d3d9d8;
+    --ink:#1a2230; --ink-soft:#4c5a6c; --ink-faint:#7c8894;
+    --accent:#2f5fa8; --accent-ink:#1c3d73; --accent-soft:#dde6f3;
+    --good:#2f7d52; --good-soft:#dcefe2;
+    --warn:#a9701c; --warn-soft:#f4e6cc;
+    --bad:#b6402f; --bad-soft:#f6ddd7;
     --radius:10px;
-    --font-display:"Archivo", "Segoe UI", system-ui, sans-serif;
-    --font-body:"IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
-    --font-mono:"IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
+    --font-display:"Archivo","Segoe UI",system-ui,sans-serif;
+    --font-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+    --font-mono:"IBM Plex Mono","SFMono-Regular",Consolas,monospace;
   }
-
   @media (prefers-color-scheme: dark){
     :root:not([data-theme="light"]){
-      --paper:#10151b;
-      --surface:#161d25;
-      --surface-sunken:#1b232d;
-      --border:#2b3542;
-      --ink:#e8ecf0;
-      --ink-soft:#aab6c4;
-      --ink-faint:#7a8794;
-
-      --accent:#7ba3e0;
-      --accent-ink:#cfe0f7;
-      --accent-soft:#1f3350;
-
-      --good:#5cb884;
-      --good-soft:#173425;
-      --warn:#dba758;
-      --warn-soft:#3a2c14;
-      --bad:#e08373;
-      --bad-soft:#3c211c;
+      --paper:#10151b; --surface:#161d25; --surface-sunken:#1b232d; --border:#2b3542;
+      --ink:#e8ecf0; --ink-soft:#aab6c4; --ink-faint:#7a8794;
+      --accent:#7ba3e0; --accent-ink:#cfe0f7; --accent-soft:#1f3350;
+      --good:#5cb884; --good-soft:#173425;
+      --warn:#dba758; --warn-soft:#3a2c14;
+      --bad:#e08373; --bad-soft:#3c211c;
     }
   }
   :root[data-theme="dark"]{
-    --paper:#10151b;
-    --surface:#161d25;
-    --surface-sunken:#1b232d;
-    --border:#2b3542;
-    --ink:#e8ecf0;
-    --ink-soft:#aab6c4;
-    --ink-faint:#7a8794;
-
-    --accent:#7ba3e0;
-    --accent-ink:#cfe0f7;
-    --accent-soft:#1f3350;
-
-    --good:#5cb884;
-    --good-soft:#173425;
-    --warn:#dba758;
-    --warn-soft:#3a2c14;
-    --bad:#e08373;
-    --bad-soft:#3c211c;
+    --paper:#10151b; --surface:#161d25; --surface-sunken:#1b232d; --border:#2b3542;
+    --ink:#e8ecf0; --ink-soft:#aab6c4; --ink-faint:#7a8794;
+    --accent:#7ba3e0; --accent-ink:#cfe0f7; --accent-soft:#1f3350;
+    --good:#5cb884; --good-soft:#173425;
+    --warn:#dba758; --warn-soft:#3a2c14;
+    --bad:#e08373; --bad-soft:#3c211c;
   }
 
   *{ box-sizing:border-box; }
   html,body{ margin:0; padding:0; }
-  body{
-    background:var(--paper);
-    color:var(--ink);
-    font-family:var(--font-body);
-    font-size:15px;
-    line-height:1.5;
-    -webkit-font-smoothing:antialiased;
-  }
+  body{ background:var(--paper); color:var(--ink); font-family:var(--font-body); font-size:15px; line-height:1.5; -webkit-font-smoothing:antialiased; }
   ::selection{ background:var(--accent-soft); color:var(--accent-ink); }
   a{ color:var(--accent); }
   button, input{ font-family:inherit; }
-  button:focus-visible, input:focus-visible, a:focus-visible{
-    outline:2px solid var(--accent);
-    outline-offset:2px;
-  }
+  button:focus-visible, a:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
 
-  .shell{
-    max-width:1180px;
-    margin:0 auto;
-    padding:36px 24px 80px;
-    display:flex;
-    flex-direction:column;
-    gap:22px;
-  }
+  .shell{ max-width:1180px; margin:0 auto; padding:36px 24px 80px; display:flex; flex-direction:column; gap:22px; }
+
+  /* persona / role visibility */
+  body[data-persona="leadership"] .architect-only{ display:none !important; }
+  body[data-persona="architect"] .leadership-only{ display:none !important; }
 
   /* ---------- header ---------- */
-  header{
-    display:flex;
-    justify-content:space-between;
-    align-items:flex-start;
-    gap:24px;
-    flex-wrap:wrap;
-    border-bottom:1px solid var(--border);
-    padding-bottom:22px;
-  }
-  .eyebrow{
-    font-family:var(--font-mono);
-    font-size:11.5px;
-    letter-spacing:.09em;
-    text-transform:uppercase;
-    color:var(--ink-faint);
-    margin:0 0 10px;
-  }
-  h1{
-    font-family:var(--font-display);
-    font-weight:800;
-    font-size:clamp(26px,3.4vw,34px);
-    letter-spacing:-.01em;
-    margin:0 0 10px;
-    text-wrap:balance;
-  }
-  .subtitle{
-    max-width:62ch;
-    color:var(--ink-soft);
-    margin:0;
-    font-size:14.5px;
-  }
-  .header-meta{
-    display:flex;
-    flex-direction:column;
-    align-items:flex-end;
-    gap:8px;
-    min-width:190px;
-  }
-  .badge{
-    font-family:var(--font-mono);
-    font-size:11.5px;
-    letter-spacing:.06em;
-    font-weight:500;
-    color:var(--accent-ink);
-    background:var(--accent-soft);
-    border:1px solid var(--accent);
-    border-radius:999px;
-    padding:4px 12px;
-  }
-  .header-meta p{
-    margin:0;
-    font-size:12.5px;
-    color:var(--ink-faint);
-    text-align:right;
-    max-width:220px;
-  }
+  header{ display:flex; justify-content:space-between; align-items:flex-start; gap:24px; flex-wrap:wrap; border-bottom:1px solid var(--border); padding-bottom:22px; }
+  .eyebrow{ font-family:var(--font-mono); font-size:11.5px; letter-spacing:.09em; text-transform:uppercase; color:var(--ink-faint); margin:0 0 10px; }
+  h1{ font-family:var(--font-display); font-weight:800; font-size:clamp(24px,3.2vw,32px); letter-spacing:-.01em; margin:0 0 10px; text-wrap:balance; }
+  .subtitle{ max-width:64ch; color:var(--ink-soft); margin:0; font-size:14.5px; }
+  .header-meta{ display:flex; flex-direction:column; align-items:flex-end; gap:10px; min-width:220px; }
+  .badge{ font-family:var(--font-mono); font-size:11.5px; letter-spacing:.06em; font-weight:500; color:var(--accent-ink); background:var(--accent-soft); border:1px solid var(--accent); border-radius:999px; padding:4px 12px; }
+
+  /* persona toggle */
+  .persona-toggle{ display:inline-flex; border:1px solid var(--border); border-radius:999px; padding:3px; background:var(--surface); }
+  .persona-toggle button{ border:none; background:transparent; font-family:var(--font-display); font-weight:700; font-size:12.5px; padding:7px 14px; border-radius:999px; color:var(--ink-soft); cursor:pointer; }
+  .persona-toggle button.is-active{ background:var(--accent); color:#fff; }
+
+  /* breadcrumb */
+  .breadcrumb{ display:flex; align-items:center; gap:8px; font-family:var(--font-mono); font-size:12.5px; color:var(--ink-faint); }
+  .breadcrumb button{ border:none; background:none; color:var(--accent); font-family:var(--font-mono); font-size:12.5px; cursor:pointer; padding:0; }
+  .breadcrumb button:hover{ text-decoration:underline; }
+  .breadcrumb .sep{ color:var(--border); }
+  .breadcrumb .current{ color:var(--ink); font-weight:500; }
 
   /* ---------- panel base ---------- */
-  .panel{
-    background:var(--surface);
-    border:1px solid var(--border);
-    border-radius:var(--radius);
-    padding:22px;
-  }
-  .panel-title{
-    font-family:var(--font-display);
-    font-weight:700;
-    font-size:13.5px;
-    letter-spacing:.03em;
-    text-transform:uppercase;
-    color:var(--ink-soft);
-    margin:0 0 4px;
-  }
-  .panel-desc{
-    margin:0 0 18px;
-    font-size:13.5px;
-    color:var(--ink-faint);
-    max-width:70ch;
-  }
+  .panel{ background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:22px; }
+  .panel-title{ font-family:var(--font-display); font-weight:700; font-size:13.5px; letter-spacing:.03em; text-transform:uppercase; color:var(--ink-soft); margin:0 0 4px; }
+  .panel-desc{ margin:0 0 18px; font-size:13.5px; color:var(--ink-faint); max-width:72ch; }
 
   /* ---------- console row ---------- */
-  .console-grid{
-    display:flex;
-    gap:24px;
-    flex-wrap:wrap;
-    align-items:flex-end;
-  }
-  .target-field{
-    display:flex;
-    flex-direction:column;
-    gap:6px;
-  }
-  .target-field label{
-    font-family:var(--font-mono);
-    font-size:11px;
-    letter-spacing:.07em;
-    text-transform:uppercase;
-    color:var(--ink-faint);
-  }
-  .target-value{
-    display:flex;
-    align-items:center;
-    gap:10px;
-    background:var(--surface-sunken);
-    border:1px solid var(--border);
-    border-radius:8px;
-    padding:11px 14px;
-    font-family:var(--font-mono);
-    font-size:14.5px;
-    color:var(--ink);
-    min-width:300px;
-  }
-  .target-value .ci{
-    margin-left:auto;
-    font-size:11.5px;
-    color:var(--ink-faint);
-  }
-  .sources{
-    display:flex;
-    flex-direction:column;
-    gap:6px;
-    flex:1;
-    min-width:260px;
-  }
-  .sources label{
-    font-family:var(--font-mono);
-    font-size:11px;
-    letter-spacing:.07em;
-    text-transform:uppercase;
-    color:var(--ink-faint);
-  }
+  .console-grid{ display:flex; gap:24px; flex-wrap:wrap; align-items:flex-end; }
+  .target-field{ display:flex; flex-direction:column; gap:6px; }
+  .target-field label{ font-family:var(--font-mono); font-size:11px; letter-spacing:.07em; text-transform:uppercase; color:var(--ink-faint); }
+  .target-value{ display:flex; align-items:center; gap:10px; background:var(--surface-sunken); border:1px solid var(--border); border-radius:8px; padding:11px 14px; font-family:var(--font-mono); font-size:14.5px; color:var(--ink); min-width:320px; }
+  .target-value .ci{ margin-left:auto; font-size:11.5px; color:var(--ink-faint); }
+  .sources{ display:flex; flex-direction:column; gap:6px; flex:1; min-width:260px; }
+  .sources label{ font-family:var(--font-mono); font-size:11px; letter-spacing:.07em; text-transform:uppercase; color:var(--ink-faint); }
   .chip-row{ display:flex; flex-wrap:wrap; gap:7px; }
-  .chip{
-    font-family:var(--font-mono);
-    font-size:12px;
-    color:var(--ink-soft);
-    background:var(--surface-sunken);
-    border:1px solid var(--border);
-    border-radius:999px;
-    padding:4px 10px;
-  }
-
+  .chip{ font-family:var(--font-mono); font-size:12px; color:var(--ink-soft); background:var(--surface-sunken); border:1px solid var(--border); border-radius:999px; padding:4px 10px; }
   .btn-row{ display:flex; gap:10px; margin-left:auto; }
-  .btn{
-    font-family:var(--font-display);
-    font-weight:700;
-    font-size:13.5px;
-    border-radius:8px;
-    padding:11px 18px;
-    border:1px solid var(--border);
-    background:var(--surface);
-    color:var(--ink);
-    cursor:pointer;
-    transition:background .15s ease, transform .1s ease, opacity .15s ease;
-  }
+  .btn{ font-family:var(--font-display); font-weight:700; font-size:13.5px; border-radius:8px; padding:11px 18px; border:1px solid var(--border); background:var(--surface); color:var(--ink); cursor:pointer; transition:background .15s ease, transform .1s ease, opacity .15s ease; }
   .btn:hover{ background:var(--surface-sunken); }
   .btn:active{ transform:translateY(1px); }
   .btn:disabled{ opacity:.45; cursor:not-allowed; }
-  .btn-primary{
-    background:var(--accent);
-    border-color:var(--accent);
-    color:#fff;
-  }
+  .btn-primary{ background:var(--accent); border-color:var(--accent); color:#fff; }
   .btn-primary:hover{ background:var(--accent-ink); border-color:var(--accent-ink); }
   .btn-ghost{ background:transparent; }
+  .btn-sm{ padding:7px 12px; font-size:12.5px; }
 
   /* ---------- pipeline ---------- */
-  .stepper{
-    display:flex;
-    align-items:center;
-    margin:4px 0 20px;
-  }
-  .step{
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    gap:8px;
-    flex:1;
-    position:relative;
-  }
-  .step-dot{
-    width:30px; height:30px;
-    border-radius:50%;
-    border:2px solid var(--border);
-    background:var(--surface);
-    display:flex; align-items:center; justify-content:center;
-    font-family:var(--font-mono);
-    font-size:12px;
-    color:var(--ink-faint);
-    transition:border-color .2s ease, background .2s ease, color .2s ease;
-    z-index:1;
-  }
-  .step-label{
-    font-family:var(--font-mono);
-    font-size:10.5px;
-    letter-spacing:.06em;
-    text-transform:uppercase;
-    color:var(--ink-faint);
-    transition:color .2s ease;
-    text-align:center;
-  }
-  .step-track{
-    position:absolute;
-    top:14px; left:calc(-50% + 15px); right:calc(50% + 15px);
-    height:2px;
-    background:var(--border);
-    z-index:0;
-  }
+  .stepper{ display:flex; align-items:center; margin:4px 0 20px; }
+  .step{ display:flex; flex-direction:column; align-items:center; gap:8px; flex:1; position:relative; }
+  .step-dot{ width:30px; height:30px; border-radius:50%; border:2px solid var(--border); background:var(--surface); display:flex; align-items:center; justify-content:center; font-family:var(--font-mono); font-size:12px; color:var(--ink-faint); transition:border-color .2s ease, background .2s ease, color .2s ease; z-index:1; }
+  .step-label{ font-family:var(--font-mono); font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-faint); transition:color .2s ease; text-align:center; }
+  .step-track{ position:absolute; top:14px; left:calc(-50% + 15px); right:calc(50% + 15px); height:2px; background:var(--border); z-index:0; }
   .step:first-child .step-track{ display:none; }
   .step.is-active .step-dot{ border-color:var(--accent); background:var(--accent-soft); color:var(--accent-ink); }
   .step.is-active .step-label{ color:var(--accent-ink); font-weight:600; }
@@ -318,227 +108,125 @@
   .step.is-done .step-track{ background:var(--good); }
   .step.is-done .step-label{ color:var(--ink-soft); }
 
-  .tracelog{
-    background:var(--surface-sunken);
-    border:1px solid var(--border);
-    border-radius:8px;
-    padding:16px 18px;
-    min-height:150px;
-    max-height:260px;
-    overflow-y:auto;
-    font-family:var(--font-mono);
-    font-size:12.5px;
-  }
+  .tracelog{ background:var(--surface-sunken); border:1px solid var(--border); border-radius:8px; padding:16px 18px; min-height:150px; max-height:260px; overflow-y:auto; font-family:var(--font-mono); font-size:12.5px; }
   .tracelog .placeholder{ color:var(--ink-faint); }
-  .log-line{
-    display:flex;
-    gap:9px;
-    padding:2.5px 0;
-    color:var(--ink-soft);
-    animation:fadein .25s ease both;
-  }
+  .log-line{ display:flex; gap:9px; padding:2.5px 0; color:var(--ink-soft); }
   .log-line .prompt{ color:var(--accent); flex:none; }
-  .log-line.marker{
-    color:var(--ink);
-    font-weight:600;
-    margin-top:6px;
-    padding-top:8px;
-    border-top:1px dashed var(--border);
-  }
+  .log-line.marker{ color:var(--ink); font-weight:600; margin-top:6px; padding-top:8px; border-top:1px dashed var(--border); }
   .log-line.marker:first-child{ border-top:none; margin-top:0; padding-top:0; }
   .log-line.final{ color:var(--good); font-weight:600; }
-  @media (prefers-reduced-motion: no-preference){
-    .log-line{ animation:fadein .25s ease both; }
-  }
-  @media (prefers-reduced-motion: reduce){
-    .log-line{ animation:none; }
-  }
+  @media (prefers-reduced-motion: no-preference){ .log-line{ animation:fadein .25s ease both; } }
   @keyframes fadein{ from{ opacity:0; transform:translateY(2px);} to{opacity:1; transform:translateY(0);} }
 
-  /* ---------- results ---------- */
-  #results{
-    display:flex;
-    flex-direction:column;
-    gap:22px;
-  }
-  #results[hidden]{ display:none; }
+  /* ---------- views ---------- */
+  #ecosystemView[hidden], #appView[hidden], #ecoResults[hidden]{ display:none; }
+  .view{ display:flex; flex-direction:column; gap:22px; }
 
-  .stat-grid{
-    display:grid;
-    grid-template-columns:repeat(4,1fr);
-    gap:14px;
-  }
-  .stat-tile{
-    background:var(--surface);
-    border:1px solid var(--border);
-    border-left:4px solid var(--tone,var(--accent));
-    border-radius:var(--radius);
-    padding:16px 18px;
-  }
-  .stat-value{
-    font-family:var(--font-mono);
-    font-variant-numeric:tabular-nums;
-    font-size:28px;
-    font-weight:500;
-    color:var(--tone,var(--accent));
-    line-height:1;
-  }
-  .stat-label{
-    margin-top:6px;
-    font-size:12.5px;
-    color:var(--ink-soft);
-  }
+  .stat-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:14px; }
+  .stat-grid.stat-grid-5{ grid-template-columns:repeat(5,1fr); }
+  @media (max-width:820px){ .stat-grid, .stat-grid.stat-grid-5{ grid-template-columns:repeat(2,1fr); } }
+  .stat-tile{ background:var(--surface); border:1px solid var(--border); border-left:4px solid var(--tone,var(--accent)); border-radius:var(--radius); padding:16px 18px; }
+  .stat-value{ font-family:var(--font-mono); font-variant-numeric:tabular-nums; font-size:26px; font-weight:500; color:var(--tone,var(--accent)); line-height:1; }
+  .stat-label{ margin-top:6px; font-size:12px; color:var(--ink-soft); }
   .stat-tile[data-tone="accent"]{ --tone:var(--accent); }
   .stat-tile[data-tone="good"]{ --tone:var(--good); }
   .stat-tile[data-tone="warn"]{ --tone:var(--warn); }
   .stat-tile[data-tone="bad"]{ --tone:var(--bad); }
 
-  .split-grid{
-    display:grid;
-    grid-template-columns:1.35fr 1fr;
-    gap:18px;
-    align-items:start;
-  }
+  .split-grid{ display:grid; grid-template-columns:1.35fr 1fr; gap:18px; align-items:start; }
   @media (max-width:900px){ .split-grid{ grid-template-columns:1fr; } }
 
   /* ---------- diagram ---------- */
   .diagram-wrap{ overflow-x:auto; }
-  .diagram-wrap svg{ width:100%; height:auto; max-width:720px; display:block; margin:0 auto; }
-
-  .svg-node rect{ fill:var(--surface); stroke:var(--border); stroke-width:1.3; }
-  .svg-node.center rect{ fill:var(--accent-soft); stroke:var(--accent); stroke-width:1.6; }
-  .svg-node text{ fill:var(--ink); font-family:var(--font-body); }
-  .svg-node .meta{ fill:var(--ink-faint); font-family:var(--font-mono); }
+  .diagram-wrap svg{ width:100%; height:auto; display:block; margin:0 auto; }
+  .svg-node rect{ fill:var(--surface); stroke:var(--border); stroke-width:1.3; cursor:pointer; }
+  .svg-node.center rect{ fill:var(--accent-soft); stroke:var(--accent); stroke-width:1.6; cursor:default; }
+  .svg-node.static rect{ cursor:default; }
+  .svg-node:hover rect{ stroke:var(--accent); }
+  .svg-node text{ fill:var(--ink); font-family:var(--font-body); pointer-events:none; }
+  .svg-node .meta{ fill:var(--ink-faint); font-family:var(--font-mono); pointer-events:none; }
   .svg-node.center text{ fill:var(--accent-ink); }
-  .svg-group-label{
-    fill:var(--ink-faint);
-    font-family:var(--font-mono);
-    letter-spacing:.05em;
-  }
+  .svg-group-label{ fill:var(--ink-faint); font-family:var(--font-mono); letter-spacing:.05em; }
+  .svg-shelf-label{ fill:var(--ink-faint); font-family:var(--font-mono); letter-spacing:.07em; }
   .svg-edge{ fill:none; stroke-linecap:round; }
   .svg-edge.edge-validated{ stroke:var(--ink-faint); stroke-width:1.4; }
   .svg-edge.edge-pending{ stroke:var(--warn); stroke-width:1.5; stroke-dasharray:5 4; }
   .svg-edge.edge-conflict{ stroke:var(--bad); stroke-width:1.8; stroke-dasharray:1.5 3.5; }
-  .svg-edge.edge-rejected{ stroke:var(--ink-faint); stroke-width:1.2; stroke-dasharray:1.5 3.5; opacity:.35; }
+  body[data-persona="leadership"] .svg-edge.edge-conflict{ stroke:var(--warn); stroke-dasharray:5 4; stroke-width:1.5; }
   .svg-node.node-pending rect{ stroke:var(--warn); stroke-width:1.8; }
   .svg-node.node-conflict rect{ stroke:var(--bad); stroke-width:1.8; }
+  .status-dot{ stroke:var(--surface); stroke-width:1.5; }
+  .status-dot.healthy{ fill:var(--good); }
+  .status-dot.attention{ fill:var(--warn); }
+  .status-dot.risk{ fill:var(--bad); }
 
-  .legend{
-    display:flex;
-    flex-wrap:wrap;
-    gap:16px;
-    margin-top:14px;
-    padding-top:14px;
-    border-top:1px solid var(--border);
-    font-size:12px;
-    color:var(--ink-soft);
-  }
+  .legend{ display:flex; flex-wrap:wrap; gap:16px; margin-top:14px; padding-top:14px; border-top:1px solid var(--border); font-size:12px; color:var(--ink-soft); }
   .legend-item{ display:flex; align-items:center; gap:7px; }
   .legend-swatch{ width:22px; height:0; border-top:2.5px solid; }
   .legend-swatch.validated{ border-color:var(--ink-faint); }
   .legend-swatch.pending{ border-color:var(--warn); border-top-style:dashed; }
   .legend-swatch.conflict{ border-color:var(--bad); border-top-style:dotted; border-top-width:3.5px; }
+  .legend-dot{ width:10px; height:10px; border-radius:50%; }
 
   /* ---------- queue ---------- */
   .queue{ display:flex; flex-direction:column; gap:12px; }
-  .queue-card{
-    background:var(--surface);
-    border:1px solid var(--border);
-    border-left:4px solid var(--border);
-    border-radius:8px;
-    padding:14px 16px;
-    transition:opacity .2s ease;
-  }
+  .queue-empty{ font-size:13px; color:var(--ink-faint); padding:10px 2px; }
+  .queue-card{ background:var(--surface); border:1px solid var(--border); border-left:4px solid var(--border); border-radius:8px; padding:14px 16px; transition:opacity .2s ease; }
   .queue-card[data-status="pending"]{ border-left-color:var(--warn); }
   .queue-card[data-status="conflict"]{ border-left-color:var(--bad); }
-  .queue-card[data-status="resolved"]{ opacity:.6; }
-  .queue-head{
-    display:flex;
-    justify-content:space-between;
-    align-items:flex-start;
-    gap:10px;
-  }
+  .queue-card[data-status="resolved"]{ opacity:.55; }
+  .queue-head{ display:flex; justify-content:space-between; align-items:flex-start; gap:10px; }
   .queue-title{ font-weight:600; font-size:13.5px; }
-  .pill{
-    font-family:var(--font-mono);
-    font-size:10.5px;
-    letter-spacing:.03em;
-    text-transform:uppercase;
-    border-radius:999px;
-    padding:3px 9px;
-    white-space:nowrap;
-    border:1px solid transparent;
-  }
+  .queue-app-tag{ font-family:var(--font-mono); font-size:11px; color:var(--accent); margin-top:2px; }
+  .pill{ font-family:var(--font-mono); font-size:10.5px; letter-spacing:.03em; text-transform:uppercase; border-radius:999px; padding:3px 9px; white-space:nowrap; border:1px solid transparent; }
   .pill-validated{ background:var(--good-soft); color:var(--good); }
   .pill-pending{ background:var(--warn-soft); color:var(--warn); }
   .pill-conflict{ background:var(--bad-soft); color:var(--bad); }
   .pill-rejected{ background:var(--surface-sunken); color:var(--ink-faint); }
-
-  .queue-evidence{
-    margin:8px 0 0;
-    font-size:12.5px;
-    color:var(--ink-soft);
-  }
+  .pill-neutral{ background:var(--surface-sunken); color:var(--ink-soft); }
+  .queue-evidence{ margin:8px 0 0; font-size:12.5px; color:var(--ink-soft); }
   .queue-evidence .src{ font-family:var(--font-mono); color:var(--ink-faint); }
   .queue-actions{ display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; }
-  .queue-actions .btn{ padding:7px 12px; font-size:12.5px; }
-  .queue-resolution{
-    margin-top:10px;
-    font-size:12px;
-    color:var(--good);
-    font-family:var(--font-mono);
-  }
+  .queue-resolution{ margin-top:10px; font-size:12px; color:var(--good); font-family:var(--font-mono); }
 
-  /* ---------- table ---------- */
+  /* ---------- tables ---------- */
   .table-wrap{ overflow-x:auto; }
-  table{
-    width:100%;
-    border-collapse:collapse;
-    font-size:13px;
-    min-width:760px;
-  }
-  thead th{
-    text-align:left;
-    font-family:var(--font-mono);
-    font-size:11px;
-    letter-spacing:.05em;
-    text-transform:uppercase;
-    color:var(--ink-faint);
-    font-weight:500;
-    padding:8px 10px;
-    border-bottom:1px solid var(--border);
-  }
-  tbody tr.group-row td{
-    padding:14px 10px 6px;
-    font-family:var(--font-mono);
-    font-size:11px;
-    letter-spacing:.06em;
-    text-transform:uppercase;
-    color:var(--accent-ink);
-    background:none;
-    border:none;
-  }
-  tbody tr.data-row td{
-    padding:9px 10px;
-    border-bottom:1px solid var(--border);
-    vertical-align:top;
-  }
+  table{ width:100%; border-collapse:collapse; font-size:13px; min-width:640px; }
+  thead th{ text-align:left; font-family:var(--font-mono); font-size:11px; letter-spacing:.05em; text-transform:uppercase; color:var(--ink-faint); font-weight:500; padding:8px 10px; border-bottom:1px solid var(--border); }
+  tbody tr.group-row td{ padding:14px 10px 6px; font-family:var(--font-mono); font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--accent-ink); border:none; }
+  tbody tr.data-row td{ padding:9px 10px; border-bottom:1px solid var(--border); vertical-align:top; }
   tbody tr.data-row:last-child td{ border-bottom:none; }
+  tbody tr.app-row td{ padding:11px 10px; border-bottom:1px solid var(--border); vertical-align:top; }
+  tbody tr.app-row:hover td{ background:var(--surface-sunken); cursor:pointer; }
   td.mono{ font-family:var(--font-mono); font-variant-numeric:tabular-nums; color:var(--ink-soft); font-size:12.5px; }
   td.rel-name{ color:var(--ink); }
   td.rel-name .verb{ color:var(--ink-faint); }
+  td.app-name{ font-weight:600; color:var(--ink); }
+  .cap-tags{ display:flex; flex-wrap:wrap; gap:5px; }
+  .cap-tag{ font-size:11px; background:var(--surface-sunken); color:var(--ink-soft); border-radius:999px; padding:2px 8px; }
 
-  footer{
-    margin-top:6px;
-    display:flex;
-    justify-content:space-between;
-    gap:16px;
-    flex-wrap:wrap;
-    font-size:12px;
-    color:var(--ink-faint);
-    border-top:1px solid var(--border);
-    padding-top:16px;
-  }
+  /* ---------- summary card (leadership app view) ---------- */
+  .summary-card{ display:flex; flex-direction:column; gap:14px; }
+  .summary-top{ display:flex; justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap; }
+  .summary-name{ font-family:var(--font-display); font-weight:800; font-size:22px; margin:0; }
+  .summary-kind{ font-size:12.5px; color:var(--ink-faint); margin-top:4px; }
+  .summary-blurb{ font-size:14px; color:var(--ink-soft); max-width:66ch; }
+  .summary-fact-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:14px; margin-top:6px; }
+  .summary-fact label{ display:block; font-family:var(--font-mono); font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-faint); margin-bottom:4px; }
+  .summary-fact div{ font-size:14px; color:var(--ink); }
+  .tag-row{ display:flex; flex-wrap:wrap; gap:6px; margin-top:4px; }
+  .flag-tag{ font-family:var(--font-mono); font-size:11px; background:var(--warn-soft); color:var(--warn); border-radius:999px; padding:3px 9px; }
+
+  /* ---------- app header (architect) ---------- */
+  .app-header{ display:flex; justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap; }
+  .app-header h2{ font-family:var(--font-display); font-weight:800; font-size:24px; margin:0 0 6px; }
+  .app-header-meta{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; font-size:12.5px; color:var(--ink-faint); }
+  .app-header-meta .mono{ font-family:var(--font-mono); }
+
+  /* ---------- ecosystem shelf label ---------- */
+  .shelf-note{ margin-top:12px; font-size:12px; color:var(--ink-faint); }
+
+  footer{ margin-top:6px; display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; font-size:12px; color:var(--ink-faint); border-top:1px solid var(--border); padding-top:16px; }
 </style>
 
 <div class="shell">
@@ -546,307 +234,73 @@
   <header>
     <div>
       <p class="eyebrow">Digital Workplace · Agentic AI Strategy</p>
-      <h1>Ecosystem Discovery Console</h1>
-      <p class="subtitle">Given an application name, the agent determines what evidence it needs, retrieves it from authoritative sources, resolves identities, and proposes candidate relationships — with confidence and evidence attached, not asserted as fact.</p>
+      <h1>Digital Workplace Ecosystem Console</h1>
+      <p class="subtitle">Run discovery once across the department, see the full ecosystem of applications, then drill into any one of them. The same evidence — read differently depending on who's looking.</p>
     </div>
     <div class="header-meta">
       <span class="badge">POC 1 · Discovery &amp; Twin Builder</span>
-      <p>Mock walkthrough for demonstration. No live systems are queried.</p>
+      <div class="persona-toggle" id="personaToggle" role="group" aria-label="Viewing as">
+        <button type="button" data-persona-btn="architect" class="is-active">Architect</button>
+        <button type="button" data-persona-btn="leadership">Leadership</button>
+      </div>
     </div>
   </header>
 
-  <section class="panel">
-    <p class="panel-title">Run the agent</p>
-    <p class="panel-desc">This walkthrough is scripted against one target application so the reasoning trace, confidence scores, and evidence below stay consistent.</p>
-    <div class="console-grid">
-      <div class="target-field">
-        <label for="target">Target application</label>
-        <div class="target-value" id="target">
-          Employee Onboarding Portal
-          <span class="ci">CI · APP-04521</span>
-        </div>
-      </div>
-      <div class="sources">
-        <label>Authoritative sources in scope</label>
-        <div class="chip-row">
-          <span class="chip">Central</span>
-          <span class="chip">ServiceNow</span>
-          <span class="chip">Process Unity</span>
-          <span class="chip">Confluence</span>
-          <span class="chip">SharePoint</span>
-          <span class="chip">GitHub</span>
-          <span class="chip">Microsoft 365</span>
-        </div>
-      </div>
-      <div class="btn-row">
-        <button class="btn btn-ghost" id="skipBtn">Skip animation</button>
-        <button class="btn btn-primary" id="runBtn">Run Discovery Agent</button>
-      </div>
-    </div>
-  </section>
+  <div class="breadcrumb" id="breadcrumb">
+    <button type="button" id="crumbEcosystem">Digital Workplace Ecosystem</button>
+  </div>
 
-  <section class="panel">
-    <p class="panel-title">Agent pipeline</p>
-    <p class="panel-desc">Understand → search → correlate → build graph → score → validate. Each stage's reasoning is logged below as it runs.</p>
+  <!-- ======================= ECOSYSTEM VIEW ======================= -->
+  <div class="view" id="ecosystemView">
 
-    <div class="stepper" id="stepper">
-      <div class="step" data-step="0"><div class="step-track"></div><div class="step-dot">1</div><div class="step-label">Understand</div></div>
-      <div class="step" data-step="1"><div class="step-track"></div><div class="step-dot">2</div><div class="step-label">Search</div></div>
-      <div class="step" data-step="2"><div class="step-track"></div><div class="step-dot">3</div><div class="step-label">Correlate</div></div>
-      <div class="step" data-step="3"><div class="step-track"></div><div class="step-dot">4</div><div class="step-label">Build Graph</div></div>
-      <div class="step" data-step="4"><div class="step-track"></div><div class="step-dot">5</div><div class="step-label">Score</div></div>
-      <div class="step" data-step="5"><div class="step-track"></div><div class="step-dot">6</div><div class="step-label">Validate</div></div>
-    </div>
-
-    <div class="tracelog" id="tracelog">
-      <p class="placeholder">Trace will appear here once the agent runs.</p>
-    </div>
-  </section>
-
-  <section id="results" hidden>
-
-    <div class="stat-grid">
-      <div class="stat-tile" data-tone="accent">
-        <div class="stat-value" id="statFound">14</div>
-        <div class="stat-label">Relationships found</div>
-      </div>
-      <div class="stat-tile" data-tone="good">
-        <div class="stat-value" id="statValidated">10</div>
-        <div class="stat-label">Validated / high confidence</div>
-      </div>
-      <div class="stat-tile" data-tone="warn">
-        <div class="stat-value" id="statPending">3</div>
-        <div class="stat-label">Needs validation</div>
-      </div>
-      <div class="stat-tile" data-tone="bad">
-        <div class="stat-value" id="statConflict">1</div>
-        <div class="stat-label">Source conflicts</div>
-      </div>
-    </div>
-
-    <div class="split-grid">
-
-      <div class="panel">
-        <p class="panel-title">Exploded ecosystem view</p>
-        <p class="panel-desc">All 14 relationships fan out from the target application. Line style encodes confidence and validation state — try resolving items in the queue and watch the graph update.</p>
-        <div class="diagram-wrap">
-          <svg viewBox="0 0 860 800" role="img" aria-label="Employee Onboarding Portal at the center, connected to one owning team, four capabilities, five platforms, three applications, and one vendor, with edges styled to show validated, pending, and conflicting relationships.">
-            <g id="edges">
-              <line id="edge-1"  class="svg-edge edge-validated" x1="234" y1="397" x2="520" y2="53" />
-              <line id="edge-2"  class="svg-edge edge-validated" x1="234" y1="397" x2="520" y2="125" />
-              <line id="edge-3"  class="svg-edge edge-validated" x1="234" y1="397" x2="520" y2="171" />
-              <line id="edge-4"  class="svg-edge edge-validated" x1="234" y1="397" x2="520" y2="217" />
-              <line id="edge-5"  class="svg-edge edge-validated" x1="234" y1="397" x2="520" y2="263" />
-              <line id="edge-6"  class="svg-edge edge-validated" x1="234" y1="397" x2="520" y2="335" />
-              <line id="edge-7"  class="svg-edge edge-validated" x1="234" y1="397" x2="520" y2="381" />
-              <line id="edge-8"  class="svg-edge edge-validated" x1="234" y1="397" x2="520" y2="427" />
-              <line id="edge-9"  class="svg-edge edge-pending"   x1="234" y1="397" x2="520" y2="473" />
-              <line id="edge-10" class="svg-edge edge-conflict"  x1="234" y1="397" x2="520" y2="519" />
-              <line id="edge-11" class="svg-edge edge-validated" x1="234" y1="397" x2="520" y2="591" />
-              <line id="edge-12" class="svg-edge edge-validated" x1="234" y1="397" x2="520" y2="637" />
-              <line id="edge-13" class="svg-edge edge-pending"   x1="234" y1="397" x2="520" y2="683" />
-              <line id="edge-14" class="svg-edge edge-pending"   x1="234" y1="397" x2="520" y2="755" />
-            </g>
-
-            <g class="svg-node center">
-              <rect x="24" y="352" width="210" height="90" rx="8" />
-              <text x="129" y="390" text-anchor="middle" font-size="12.5" font-weight="700">Employee Onboarding</text>
-              <text x="129" y="406" text-anchor="middle" font-size="12.5" font-weight="700">Portal</text>
-              <text class="meta" x="129" y="424" text-anchor="middle" font-size="9.5">target application</text>
-            </g>
-
-            <text class="svg-group-label" x="520" y="16" font-size="10.5">OWNED BY · TEAM</text>
-            <g class="svg-node">
-              <rect x="520" y="34" width="260" height="38" rx="6" />
-              <text x="534" y="58" font-size="12">Digital Workplace Engineering</text>
-            </g>
-
-            <text class="svg-group-label" x="520" y="88" font-size="10.5">SUPPORTS · CAPABILITY</text>
-            <g class="svg-node"><rect x="520" y="106" width="260" height="38" rx="6" /><text x="534" y="130" font-size="12">Identity &amp; Access</text></g>
-            <g class="svg-node"><rect x="520" y="152" width="260" height="38" rx="6" /><text x="534" y="176" font-size="12">Employee Notification</text></g>
-            <g class="svg-node"><rect x="520" y="198" width="260" height="38" rx="6" /><text x="534" y="222" font-size="12">Document Generation</text></g>
-            <g class="svg-node"><rect x="520" y="244" width="260" height="38" rx="6" /><text x="534" y="268" font-size="12">Approval Workflow</text></g>
-
-            <text class="svg-group-label" x="520" y="298" font-size="10.5">DEPENDS ON · PLATFORM</text>
-            <g class="svg-node"><rect x="520" y="316" width="260" height="38" rx="6" /><text x="534" y="340" font-size="12">Microsoft Entra ID</text></g>
-            <g class="svg-node"><rect x="520" y="362" width="260" height="38" rx="6" /><text x="534" y="386" font-size="12">Microsoft 365</text></g>
-            <g class="svg-node"><rect x="520" y="408" width="260" height="38" rx="6" /><text x="534" y="432" font-size="12">SharePoint</text></g>
-            <g class="svg-node node-pending" id="node-9"><rect x="520" y="454" width="260" height="38" rx="6" /><text x="534" y="478" font-size="12">Process Unity</text></g>
-            <g class="svg-node node-conflict" id="node-10"><rect x="520" y="500" width="260" height="38" rx="6" /><text x="534" y="524" font-size="12">ServiceNow (Case Mgmt)</text></g>
-
-            <text class="svg-group-label" x="520" y="564" font-size="10.5">INTEGRATES WITH · APPLICATION</text>
-            <g class="svg-node"><rect x="520" y="572" width="260" height="38" rx="6" /><text x="534" y="596" font-size="12">HR Core System</text></g>
-            <g class="svg-node"><rect x="520" y="618" width="260" height="38" rx="6" /><text x="534" y="642" font-size="12">IT Asset Provisioning</text></g>
-            <g class="svg-node node-pending" id="node-13"><rect x="520" y="664" width="260" height="38" rx="6" /><text x="534" y="688" font-size="12">Manager Self-Service Portal</text></g>
-
-            <text class="svg-group-label" x="520" y="730" font-size="10.5">USES · VENDOR</text>
-            <g class="svg-node node-pending" id="node-14"><rect x="520" y="736" width="260" height="38" rx="6" /><text x="534" y="760" font-size="12">Sterling Background Check</text></g>
-          </svg>
-        </div>
-        <div class="legend">
-          <span class="legend-item"><span class="legend-swatch validated"></span>Validated</span>
-          <span class="legend-item"><span class="legend-swatch pending"></span>Needs validation</span>
-          <span class="legend-item"><span class="legend-swatch conflict"></span>Source conflict</span>
-        </div>
-      </div>
-
-      <div class="panel">
-        <p class="panel-title">Human validation queue</p>
-        <p class="panel-desc">Low-confidence and conflicting assertions never become architectural truth automatically. An architect resolves them here.</p>
-        <div class="queue" id="queue">
-
-          <div class="queue-card" data-status="conflict" id="queue-10">
-            <div class="queue-head">
-              <span class="queue-title">depends on → ServiceNow (Case Mgmt)</span>
-              <span class="pill pill-conflict">Conflict</span>
-            </div>
-            <p class="queue-evidence"><span class="src">ServiceNow CMDB</span> — 91% confidence, records a required dependency. <span class="src">GitHub</span> service config — 74% confidence, lists it as an optional integration.</p>
-            <div class="queue-actions">
-              <button class="btn" data-action="conflict-a" data-id="10">Keep ServiceNow: depends on</button>
-              <button class="btn" data-action="conflict-b" data-id="10">Keep GitHub: integrates with</button>
-            </div>
+    <section class="panel">
+      <p class="panel-title">Run the agent</p>
+      <p class="panel-desc">Discovery runs once across the whole department. Every application below — connected or standalone — is scanned against the same authoritative sources.</p>
+      <div class="console-grid">
+        <div class="target-field">
+          <label>Target</label>
+          <div class="target-value">
+            Digital Workplace — Collaboration &amp; Support
+            <span class="ci">10 applications in scope</span>
           </div>
-
-          <div class="queue-card" data-status="pending" id="queue-9">
-            <div class="queue-head">
-              <span class="queue-title">depends on → Process Unity</span>
-              <span class="pill pill-pending">64% · stale</span>
-            </div>
-            <p class="queue-evidence"><span class="src">Confluence</span> architecture doc, last verified 2025-06-03 (14 months ago). No corroborating source found.</p>
-            <div class="queue-actions">
-              <button class="btn" data-action="approve" data-id="9">Approve</button>
-              <button class="btn btn-ghost" data-action="reject" data-id="9">Reject</button>
-            </div>
+        </div>
+        <div class="sources">
+          <label>Authoritative sources in scope</label>
+          <div class="chip-row">
+            <span class="chip">Central</span>
+            <span class="chip">ServiceNow CMDB</span>
+            <span class="chip">GitHub</span>
+            <span class="chip">Confluence</span>
+            <span class="chip">SharePoint</span>
           </div>
-
-          <div class="queue-card" data-status="pending" id="queue-13">
-            <div class="queue-head">
-              <span class="queue-title">integrates with → Manager Self-Service Portal</span>
-              <span class="pill pill-pending">61%</span>
-            </div>
-            <p class="queue-evidence"><span class="src">GitHub</span> README mention only. No ServiceNow CMDB record found.</p>
-            <div class="queue-actions">
-              <button class="btn" data-action="approve" data-id="13">Approve</button>
-              <button class="btn btn-ghost" data-action="reject" data-id="13">Reject</button>
-            </div>
-          </div>
-
-          <div class="queue-card" data-status="pending" id="queue-14">
-            <div class="queue-head">
-              <span class="queue-title">uses → Sterling Background Check</span>
-              <span class="pill pill-pending">58%</span>
-            </div>
-            <p class="queue-evidence"><span class="src">SharePoint</span> design-decision doc, single mention. Not corroborated elsewhere.</p>
-            <div class="queue-actions">
-              <button class="btn" data-action="approve" data-id="14">Approve</button>
-              <button class="btn btn-ghost" data-action="reject" data-id="14">Reject</button>
-            </div>
-          </div>
-
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-ghost" id="skipBtn">Skip animation</button>
+          <button class="btn btn-primary" id="runBtn">Run Discovery Agent</button>
         </div>
       </div>
-    </div>
+    </section>
 
-    <div class="panel">
-      <p class="panel-title">Relationship assertions</p>
-      <p class="panel-desc">Every row is an assertion, not a fact — each carries its own source, confidence, and validation status.</p>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Relationship</th>
-              <th>Source</th>
-              <th>Confidence</th>
-              <th>Status</th>
-              <th>Last verified</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr class="group-row"><td colspan="5">Owned by · Team</td></tr>
-            <tr class="data-row" id="row-1">
-              <td class="rel-name"><span class="verb">owned by →</span> Digital Workplace Engineering</td>
-              <td class="mono">Central</td><td class="mono">97%</td>
-              <td><span class="pill pill-validated">Validated</span></td><td class="mono">2026-08-22</td>
-            </tr>
-
-            <tr class="group-row"><td colspan="5">Supports · Capability</td></tr>
-            <tr class="data-row" id="row-2">
-              <td class="rel-name"><span class="verb">supports →</span> Identity &amp; Access</td>
-              <td class="mono">ServiceNow CMDB</td><td class="mono">94%</td>
-              <td><span class="pill pill-validated">Validated</span></td><td class="mono">2026-08-20</td>
-            </tr>
-            <tr class="data-row" id="row-3">
-              <td class="rel-name"><span class="verb">supports →</span> Employee Notification</td>
-              <td class="mono">ServiceNow CMDB</td><td class="mono">91%</td>
-              <td><span class="pill pill-validated">Validated</span></td><td class="mono">2026-08-20</td>
-            </tr>
-            <tr class="data-row" id="row-4">
-              <td class="rel-name"><span class="verb">supports →</span> Document Generation</td>
-              <td class="mono">Confluence</td><td class="mono">88%</td>
-              <td><span class="pill pill-validated">Validated</span></td><td class="mono">2026-07-30</td>
-            </tr>
-            <tr class="data-row" id="row-5">
-              <td class="rel-name"><span class="verb">supports →</span> Approval Workflow</td>
-              <td class="mono">Process Unity</td><td class="mono">90%</td>
-              <td><span class="pill pill-validated">Validated</span></td><td class="mono">2026-08-05</td>
-            </tr>
-
-            <tr class="group-row"><td colspan="5">Depends on · Platform</td></tr>
-            <tr class="data-row" id="row-6">
-              <td class="rel-name"><span class="verb">depends on →</span> Microsoft Entra ID</td>
-              <td class="mono">ServiceNow + GitHub</td><td class="mono">96%</td>
-              <td><span class="pill pill-validated">Validated</span></td><td class="mono">2026-08-20</td>
-            </tr>
-            <tr class="data-row" id="row-7">
-              <td class="rel-name"><span class="verb">depends on →</span> Microsoft 365</td>
-              <td class="mono">ServiceNow CMDB</td><td class="mono">93%</td>
-              <td><span class="pill pill-validated">Validated</span></td><td class="mono">2026-08-20</td>
-            </tr>
-            <tr class="data-row" id="row-8">
-              <td class="rel-name"><span class="verb">depends on →</span> SharePoint</td>
-              <td class="mono">GitHub</td><td class="mono">85%</td>
-              <td><span class="pill pill-validated">Validated</span></td><td class="mono">2026-08-11</td>
-            </tr>
-            <tr class="data-row" id="row-9">
-              <td class="rel-name"><span class="verb">depends on →</span> Process Unity</td>
-              <td class="mono">Confluence</td><td class="mono" id="rowConf-9">64%</td>
-              <td id="rowStatus-9"><span class="pill pill-pending">Needs validation</span></td><td class="mono">2025-06-03</td>
-            </tr>
-            <tr class="data-row" id="row-10">
-              <td class="rel-name"><span class="verb">depends on →</span> ServiceNow (Case Mgmt)</td>
-              <td class="mono">ServiceNow + GitHub</td><td class="mono" id="rowConf-10">91% · 74%</td>
-              <td id="rowStatus-10"><span class="pill pill-conflict">Conflict</span></td><td class="mono">2026-08-20</td>
-            </tr>
-
-            <tr class="group-row"><td colspan="5">Integrates with · Application</td></tr>
-            <tr class="data-row" id="row-11">
-              <td class="rel-name"><span class="verb">integrates with →</span> HR Core System</td>
-              <td class="mono">ServiceNow + Confluence</td><td class="mono">92%</td>
-              <td><span class="pill pill-validated">Validated</span></td><td class="mono">2026-08-14</td>
-            </tr>
-            <tr class="data-row" id="row-12">
-              <td class="rel-name"><span class="verb">integrates with →</span> IT Asset Provisioning</td>
-              <td class="mono">ServiceNow CMDB</td><td class="mono">89%</td>
-              <td><span class="pill pill-validated">Validated</span></td><td class="mono">2026-08-14</td>
-            </tr>
-            <tr class="data-row" id="row-13">
-              <td class="rel-name"><span class="verb">integrates with →</span> Manager Self-Service Portal</td>
-              <td class="mono">GitHub</td><td class="mono" id="rowConf-13">61%</td>
-              <td id="rowStatus-13"><span class="pill pill-pending">Needs validation</span></td><td class="mono">2026-04-18</td>
-            </tr>
-
-            <tr class="group-row"><td colspan="5">Uses · Vendor</td></tr>
-            <tr class="data-row" id="row-14">
-              <td class="rel-name"><span class="verb">uses →</span> Sterling Background Check</td>
-              <td class="mono">SharePoint</td><td class="mono" id="rowConf-14">58%</td>
-              <td id="rowStatus-14"><span class="pill pill-pending">Needs validation</span></td><td class="mono">2026-03-02</td>
-            </tr>
-          </tbody>
-        </table>
+    <section class="panel">
+      <p class="panel-title">Agent pipeline</p>
+      <p class="panel-desc">Understand → search → correlate → build graph → score → validate.</p>
+      <div class="stepper" id="stepper">
+        <div class="step" data-step="0"><div class="step-track"></div><div class="step-dot">1</div><div class="step-label">Understand</div></div>
+        <div class="step" data-step="1"><div class="step-track"></div><div class="step-dot">2</div><div class="step-label">Search</div></div>
+        <div class="step" data-step="2"><div class="step-track"></div><div class="step-dot">3</div><div class="step-label">Correlate</div></div>
+        <div class="step" data-step="3"><div class="step-track"></div><div class="step-dot">4</div><div class="step-label">Build Graph</div></div>
+        <div class="step" data-step="4"><div class="step-track"></div><div class="step-dot">5</div><div class="step-label">Score</div></div>
+        <div class="step" data-step="5"><div class="step-track"></div><div class="step-dot">6</div><div class="step-label">Validate</div></div>
       </div>
-    </div>
+      <div class="tracelog" id="tracelog"><p class="placeholder">Trace will appear here once the agent runs.</p></div>
+    </section>
 
-  </section>
+    <section id="ecoResults" hidden></section>
+
+  </div>
+
+  <!-- ======================= APP VIEW ======================= -->
+  <div class="view" id="appView" hidden></div>
 
   <footer>
     <span>Mock walkthrough built for internal showcase purposes — illustrates the POC 1 concept from the Digital Architecture Twin proposal. Not connected to ServiceNow, GitHub, or any live source.</span>
@@ -857,237 +311,636 @@
 
 <script>
 (function(){
-  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+"use strict";
 
-  var steps = [
-    {
-      label: 'understand',
-      lines: [
-        'Target: Employee Onboarding Portal',
-        'Resolving canonical identity across Central, ServiceNow, GitHub…',
-        'Evidence needed: ownership, dependencies, capability mappings, integration touchpoints, validation history'
-      ]
-    },
-    {
-      label: 'search',
-      lines: [
-        'Querying ServiceNow CMDB — CI record APP-04521 found',
-        'Querying GitHub — repo "onboarding-portal", CODEOWNERS + service config scanned',
-        'Querying Confluence — 3 architecture pages matched',
-        'Querying SharePoint — 2 design-decision documents matched',
-        'Querying Process Unity — 1 process mapping matched',
-        'Querying Central — ownership + support record matched'
-      ]
-    },
-    {
-      label: 'correlate',
-      lines: [
-        'Matching "onboarding-portal" (GitHub) → CI APP-04521 (ServiceNow) — same application, 0.98',
-        'Normalizing platform references across Confluence + SharePoint documents',
-        'Cross-referencing capability language against the capability taxonomy',
-        '14 candidate relationships assembled from 6 sources'
-      ]
-    },
-    {
-      label: 'build graph',
-      lines: [
-        'Constructing relationship assertions with type, source, and evidence pointer',
-        'Graph: 1 application · 1 team · 4 capabilities · 5 platforms · 3 applications · 1 vendor'
-      ]
-    },
-    {
-      label: 'score',
-      lines: [
-        'Weighting by source authority, corroboration count, and evidence recency',
-        '10 relationships ≥ 85% confidence — auto-validated',
-        '4 relationships below threshold or in conflict — routed for review'
-      ]
-    },
-    {
-      label: 'validate',
-      lines: [
-        '3 relationships flagged: single-source or stale evidence',
-        '1 conflict detected: ServiceNow CMDB vs. GitHub disagree on the ServiceNow platform relationship'
-      ]
-    }
-  ];
+/* ============================= DATA ============================= */
 
-  var tracelog = document.getElementById('tracelog');
-  var stepperEls = Array.prototype.slice.call(document.querySelectorAll('.step'));
-  var runBtn = document.getElementById('runBtn');
-  var skipBtn = document.getElementById('skipBtn');
-  var resetBtn = document.getElementById('resetBtn');
-  var results = document.getElementById('results');
-  var running = false;
+var APPS = [
+  { id:'hub', name:'Digital Workplace Hub', kindTag:'Custom', owner:'Digital Workplace Engineering', ci:'APP-01102', health:'attention', tags:[],
+    blurb:'The employee-facing front door for IT support, notifications, and self-service. The most connected application in the department.',
+    rel:[
+      {verb:'owned by', target:'Digital Workplace Engineering', kind:'team', source:'Central', conf:98, status:'validated', verified:'2026-08-29'},
+      {verb:'supports', target:'Employee Self-Service', kind:'capability', source:'ServiceNow CMDB', conf:95, status:'validated', verified:'2026-08-25'},
+      {verb:'supports', target:'IT Support & Ticketing', kind:'capability', source:'Confluence', conf:90, status:'validated', verified:'2026-08-10'},
+      {verb:'supports', target:'Employee Notifications', kind:'capability', source:'Confluence', conf:87, status:'validated', verified:'2026-08-10'},
+      {verb:'depends on', target:'Microsoft Entra ID', kind:'platform', source:'ServiceNow CMDB + GitHub', conf:97, status:'validated', verified:'2026-08-25'},
+      {verb:'depends on', target:'Azure', kind:'platform', source:'GitHub', conf:92, status:'validated', verified:'2026-08-12'},
+      {verb:'depends on', target:'ServiceNow', kind:'application', source:'ServiceNow CMDB', conf:90, status:'validated', verified:'2026-08-20'},
+      {verb:'integrates with', target:'Microsoft 365', kind:'application', source:'ServiceNow CMDB', conf:92, status:'validated', verified:'2026-08-20'},
+      {verb:'integrates with', target:'IT Support Chatbot', kind:'application', source:'ServiceNow CMDB + Confluence', conf:94, status:'validated', verified:'2026-08-22'},
+      {verb:'integrates with', target:'Slack', kind:'application', source:'GitHub (webhook config, single mention)', conf:66, status:'pending', verified:'2026-05-02'}
+    ]},
+  { id:'chatbot', name:'IT Support Chatbot', kindTag:'Custom', owner:'Digital Workplace Engineering', ci:'APP-01108', health:'healthy', tags:[],
+    blurb:'Conversational front line for device and access issues, deflecting routine tickets away from the service desk.',
+    rel:[
+      {verb:'owned by', target:'Digital Workplace Engineering', kind:'team', source:'Central', conf:95, status:'validated', verified:'2026-08-27'},
+      {verb:'supports', target:'IT Support & Ticketing', kind:'capability', source:'Confluence', conf:88, status:'validated', verified:'2026-08-11'},
+      {verb:'supports', target:'Employee Notifications', kind:'capability', source:'GitHub', conf:84, status:'validated', verified:'2026-08-05'},
+      {verb:'depends on', target:'Azure', kind:'platform', source:'GitHub', conf:91, status:'validated', verified:'2026-08-05'},
+      {verb:'depends on', target:'ServiceNow', kind:'application', source:'ServiceNow CMDB + GitHub', conf:96, status:'validated', verified:'2026-08-27'},
+      {verb:'integrates with', target:'Slack', kind:'application', source:'ServiceNow CMDB', conf:89, status:'validated', verified:'2026-08-19'},
+      {verb:'integrates with', target:'Microsoft 365', kind:'application', source:'Confluence', conf:85, status:'validated', verified:'2026-07-28'}
+    ]},
+  { id:'servicenow', name:'ServiceNow', kindTag:'SaaS · Employee Device Servicing', owner:'Digital Workplace Product Team', ci:'APP-00240', health:'healthy', tags:['Concentration risk'],
+    blurb:'Case management and device servicing platform. Three other applications depend on it directly — a concentration-risk candidate worth a second look.',
+    rel:[
+      {verb:'owned by', target:'Digital Workplace Product Team', kind:'team', source:'Central', conf:97, status:'validated', verified:'2026-08-29'},
+      {verb:'supports', target:'Device Servicing', kind:'capability', source:'ServiceNow CMDB', conf:98, status:'validated', verified:'2026-08-29'},
+      {verb:'supports', target:'IT Support & Ticketing', kind:'capability', source:'ServiceNow CMDB', conf:96, status:'validated', verified:'2026-08-29'},
+      {verb:'depends on', target:'Microsoft Entra ID', kind:'platform', source:'GitHub', conf:90, status:'validated', verified:'2026-08-15'}
+    ]},
+  { id:'m365', name:'Microsoft 365', kindTag:'SaaS · Collaboration Suite', owner:'Digital Workplace Product Team', ci:'APP-00088', health:'healthy', tags:[],
+    blurb:'Outlook, Teams, and SharePoint bundled as one logical platform — backbone for messaging, meetings, and file storage.',
+    rel:[
+      {verb:'owned by', target:'Digital Workplace Product Team', kind:'team', source:'Central', conf:96, status:'validated', verified:'2026-08-28'},
+      {verb:'supports', target:'Collaboration & Messaging', kind:'capability', source:'ServiceNow CMDB', conf:93, status:'validated', verified:'2026-08-20'},
+      {verb:'supports', target:'File Storage & Sharing', kind:'capability', source:'ServiceNow CMDB', conf:91, status:'validated', verified:'2026-08-20'},
+      {verb:'depends on', target:'Microsoft Entra ID', kind:'platform', source:'ServiceNow CMDB + GitHub', conf:97, status:'validated', verified:'2026-08-25'}
+    ]},
+  { id:'slack', name:'Slack', kindTag:'SaaS · Collaboration', owner:'Digital Workplace Product Team', ci:'APP-00512', health:'attention', tags:[],
+    blurb:'Messaging platform used alongside Teams — worth checking for capability overlap during rationalization.',
+    rel:[
+      {verb:'owned by', target:'Digital Workplace Product Team', kind:'team', source:'Central', conf:94, status:'validated', verified:'2026-08-26'},
+      {verb:'supports', target:'Collaboration & Messaging', kind:'capability', source:'ServiceNow CMDB', conf:90, status:'validated', verified:'2026-08-18'},
+      {verb:'supports', target:'Employee Notifications', kind:'capability', source:'Confluence', conf:82, status:'validated', verified:'2026-07-22'},
+      {verb:'depends on', target:'Microsoft Entra ID', kind:'platform', source:'SharePoint (design doc)', conf:63, status:'pending', verified:'2025-05-14'}
+    ]},
+  { id:'deviceprov', name:'Employee Device Provisioning', kindTag:'Custom', owner:'Digital Workplace Engineering', ci:'APP-01115', health:'risk', tags:[],
+    blurb:'Automates laptop and hardware provisioning for new starters and refresh cycles. Its ServiceNow dependency is contested.',
+    rel:[
+      {verb:'owned by', target:'Digital Workplace Engineering', kind:'team', source:'Central', conf:96, status:'validated', verified:'2026-08-24'},
+      {verb:'supports', target:'Device Servicing', kind:'capability', source:'ServiceNow CMDB', conf:93, status:'validated', verified:'2026-08-24'},
+      {verb:'depends on', target:'Microsoft Entra ID', kind:'platform', source:'GitHub', conf:89, status:'validated', verified:'2026-08-09'},
+      {verb:'depends on', target:'Azure', kind:'platform', source:'GitHub', conf:90, status:'validated', verified:'2026-08-09'},
+      {verb:'depends on', target:'ServiceNow', kind:'application', source:'ServiceNow CMDB', conf:93, status:'conflict', verified:'2026-08-24',
+        altVerb:'integrates with', altSource:'GitHub (service config)', altConf:71, altVerified:'2026-07-15'}
+    ]},
+  { id:'figma', name:'Figma', kindTag:'SaaS · Design', owner:'Digital Workplace Product Team', ci:'APP-00733', health:'attention', tags:[],
+    blurb:'Design and prototyping tool for product and brand teams. No confirmed integrations with other department applications.',
+    rel:[
+      {verb:'owned by', target:'Digital Workplace Product Team', kind:'team', source:'Central', conf:92, status:'validated', verified:'2026-08-01'},
+      {verb:'supports', target:'Visual Collaboration', kind:'capability', source:'ServiceNow CMDB', conf:88, status:'validated', verified:'2026-08-01'},
+      {verb:'depends on', target:'Microsoft Entra ID', kind:'platform', source:'SharePoint (design doc, single mention)', conf:55, status:'pending', verified:'2025-11-10'}
+    ]},
+  { id:'zoom', name:'Zoom', kindTag:'SaaS · Video Conferencing', owner:'Digital Workplace Product Team', ci:'APP-00591', health:'attention', tags:[],
+    blurb:'Video conferencing tool. One unconfirmed signal suggests a calendar integration that has never been validated.',
+    rel:[
+      {verb:'owned by', target:'Digital Workplace Product Team', kind:'team', source:'Central', conf:90, status:'validated', verified:'2026-07-18'},
+      {verb:'supports', target:'Video Conferencing', kind:'capability', source:'ServiceNow CMDB', conf:89, status:'validated', verified:'2026-07-18'},
+      {verb:'integrates with', target:'Microsoft 365', kind:'application', source:'GitHub (archived calendar-plugin repo, single mention)', conf:31, status:'pending', verified:'2025-02-03'}
+    ]},
+  { id:'miro', name:'Miro', kindTag:'SaaS · Whiteboarding', owner:'Digital Workplace Product Team', ci:'APP-00648', health:'healthy', tags:[],
+    blurb:'Visual whiteboarding tool for workshops and planning. Clean standalone footprint — no integrations found.',
+    rel:[
+      {verb:'owned by', target:'Digital Workplace Product Team', kind:'team', source:'Central', conf:91, status:'validated', verified:'2026-07-05'},
+      {verb:'supports', target:'Visual Collaboration', kind:'capability', source:'ServiceNow CMDB', conf:85, status:'validated', verified:'2026-07-05'}
+    ]},
+  { id:'notion', name:'Notion', kindTag:'SaaS · Notes & Docs', owner:'Digital Workplace Product Team', ci:'APP-00810', health:'healthy', tags:['Shadow IT candidate'],
+    blurb:'Team-adopted notes and docs tool with no formal integrations and limited governance visibility.',
+    rel:[
+      {verb:'owned by', target:'Digital Workplace Product Team', kind:'team', source:'Central', conf:88, status:'validated', verified:'2026-06-20'},
+      {verb:'supports', target:'Document & Notes Collaboration', kind:'capability', source:'ServiceNow CMDB', conf:84, status:'validated', verified:'2026-06-20'}
+    ]}
+];
 
-  function clearLog(){ tracelog.innerHTML = ''; }
+var APP_BY_ID = {};
+APPS.forEach(function(a){ APP_BY_ID[a.id] = a; });
+var NAME_TO_ID = {};
+APPS.forEach(function(a){ NAME_TO_ID[a.name] = a.id; });
 
-  function appendLine(text, cls){
-    var line = document.createElement('div');
-    line.className = 'log-line' + (cls ? ' ' + cls : '');
-    var prompt = document.createElement('span');
-    prompt.className = 'prompt';
-    prompt.textContent = '›';
-    var body = document.createElement('span');
-    body.textContent = text;
-    line.appendChild(prompt);
-    line.appendChild(body);
-    tracelog.appendChild(line);
-    tracelog.scrollTop = tracelog.scrollHeight;
-  }
-
-  function setStepState(i, state){
-    var el = stepperEls[i];
-    el.classList.remove('is-active', 'is-done');
-    if(state) el.classList.add(state);
-  }
-
-  function resetStepper(){
-    stepperEls.forEach(function(el){ el.classList.remove('is-active','is-done'); });
-  }
-
-  function runPipeline(instant, done){
-    clearLog();
-    resetStepper();
-    var stepDelay = instant ? 0 : 480;
-    var lineDelay = instant ? 0 : 130;
-    var t = 0;
-
-    steps.forEach(function(step, si){
-      (function(si, step){
-        setTimeout(function(){
-          setStepState(si, 'is-active');
-          appendLine(step.label.toUpperCase(), 'marker');
-          step.lines.forEach(function(text, li){
-            setTimeout(function(){
-              appendLine(text);
-            }, li * lineDelay);
-          });
-        }, t);
-      })(si, step);
-      t += stepDelay + step.lines.length * lineDelay;
+function computeConnectivity(){
+  var connected = {};
+  APPS.forEach(function(app){
+    app.rel.forEach(function(r){
+      if(r.kind === 'application' && r.status !== 'pending'){
+        connected[app.name] = true;
+        connected[r.target] = true;
+      }
     });
+  });
+  APPS.forEach(function(app){ app.connectivity = connected[app.name] ? 'connected' : 'standalone'; });
+}
+computeConnectivity();
 
-    setTimeout(function(){
-      stepperEls.forEach(function(el){ el.classList.remove('is-active'); el.classList.add('is-done'); });
-      appendLine('Discovery complete — 14 relationships found.', 'final');
-      if(done) done();
-    }, t);
+function computeTotals(list){
+  var t = {found:0, validated:0, pending:0, conflict:0};
+  list.forEach(function(app){
+    app.rel.forEach(function(r){
+      t.found++;
+      if(r.status === 'validated') t.validated++;
+      else if(r.status === 'pending') t.pending++;
+      else if(r.status === 'conflict') t.conflict++;
+    });
+  });
+  return t;
+}
+
+/* fixed ecosystem layout: two columns + gutter + standalone shelf */
+var ECO_POS = {
+  hub:        {x:60,  y:60,  w:220, h:72},
+  chatbot:    {x:60,  y:280, w:220, h:72},
+  deviceprov: {x:60,  y:500, w:220, h:72},
+  servicenow: {x:560, y:60,  w:220, h:72},
+  m365:       {x:560, y:280, w:220, h:72},
+  slack:      {x:560, y:500, w:220, h:72},
+  figma:      {x:60,  y:650, w:190, h:60},
+  miro:       {x:270, y:650, w:190, h:60},
+  notion:     {x:480, y:650, w:190, h:60},
+  zoom:       {x:690, y:650, w:190, h:60}
+};
+
+var ECO_EDGES = [
+  {from:'hub', to:'chatbot', fx:170, fy:132, tx:170, ty:280, kind:'line'},
+  {from:'hub', to:'servicenow', fx:280, fy:96, tx:560, ty:96, kind:'line'},
+  {from:'hub', to:'m365', fx:280, fy:110, tx:560, ty:316, kind:'line'},
+  {from:'hub', to:'slack', fx:280, fy:125, tx:560, ty:536, kind:'line'},
+  {from:'chatbot', to:'servicenow', fx:280, fy:296, tx:560, ty:110, kind:'line'},
+  {from:'chatbot', to:'m365', fx:280, fy:316, tx:560, ty:296, kind:'line'},
+  {from:'chatbot', to:'slack', fx:280, fy:336, tx:560, ty:536, kind:'line'},
+  {from:'deviceprov', to:'servicenow', fx:280, fy:536, tx:560, ty:132, kind:'line'},
+  {from:'zoom', to:'m365', kind:'poly', points:'785,650 850,650 850,316 780,316'}
+];
+
+/* ============================= STATE ============================= */
+
+var state = { persona:'architect', currentApp:null, hasRun:false };
+
+/* ============================= HELPERS ============================= */
+
+function el(tag, cls, html){
+  var e = document.createElement(tag);
+  if(cls) e.className = cls;
+  if(html !== undefined) e.innerHTML = html;
+  return e;
+}
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function pillFor(status){
+  if(status === 'validated') return '<span class="pill pill-validated">Validated</span>';
+  if(status === 'pending') return '<span class="pill pill-pending">Needs validation</span>';
+  if(status === 'conflict') return '<span class="pill pill-conflict">Conflict</span>';
+  return '<span class="pill pill-rejected">Rejected</span>';
+}
+function healthPill(h){
+  var label = h === 'healthy' ? 'Healthy' : h === 'attention' ? 'Needs attention' : 'At risk';
+  var tone = h === 'healthy' ? 'good' : h === 'attention' ? 'warn' : 'bad';
+  return '<span class="pill" style="background:var(--'+tone+'-soft);color:var(--'+tone+')">'+label+'</span>';
+}
+
+/* ============================= APP DIAGRAM (per-app, data-driven) ============================= */
+
+var KIND_ORDER = ['team','capability','platform','application'];
+var KIND_LABEL = {team:'TEAM', capability:'CAPABILITY', platform:'PLATFORM', application:'APPLICATION'};
+
+function buildAppDiagram(app){
+  var groups = {};
+  KIND_ORDER.forEach(function(k){ groups[k] = []; });
+  app.rel.forEach(function(r, idx){ r._idx = idx; groups[r.kind].push(r); });
+
+  var colX = 480, colW = 260, nodeH = 40, nodeGap = 10, groupGap = 22;
+  var y = 20;
+  var nodesSvg = '', edgesSvg = '';
+  var totalNodes = app.rel.length;
+
+  KIND_ORDER.forEach(function(kind){
+    var items = groups[kind];
+    if(!items.length) return;
+    nodesSvg += '<text class="svg-group-label" x="'+colX+'" y="'+y+'" font-size="10.5">'+KIND_LABEL[kind]+'</text>';
+    y += 16;
+    items.forEach(function(r){
+      var midY = y + nodeH/2;
+      var statusClass = r.status === 'pending' ? ' node-pending' : r.status === 'conflict' ? ' node-conflict' : '';
+      var linkedId = r.kind === 'application' ? NAME_TO_ID[r.target] : null;
+      var nodeCls = 'svg-node' + statusClass + (linkedId ? '' : ' static');
+      var openAttr = linkedId ? ' data-open="'+linkedId+'"' : '';
+      nodesSvg += '<g class="'+nodeCls+'" id="node-'+app.id+'-'+r._idx+'"'+openAttr+'>'
+        + '<rect x="'+colX+'" y="'+y+'" width="'+colW+'" height="'+nodeH+'" rx="6" />'
+        + '<text x="'+(colX+12)+'" y="'+(y+17)+'" font-size="12">'+esc(r.target)+'</text>'
+        + '<text class="meta architect-only" x="'+(colX+12)+'" y="'+(y+31)+'" font-size="9">'+esc(r.verb)+' &middot; '+r.conf+'%</text>'
+        + '<text class="meta leadership-only" x="'+(colX+12)+'" y="'+(y+31)+'" font-size="9">'+esc(r.verb)+'</text>'
+        + '</g>';
+      var edgeClass = 'edge-' + r.status;
+      edgesSvg += '<line id="edge-'+app.id+'-'+r._idx+'" class="svg-edge '+edgeClass+'" x1="220" y1="__CY__" x2="'+colX+'" y2="'+midY+'" />';
+      y += nodeH + nodeGap;
+    });
+    y += groupGap - nodeGap;
+  });
+
+  var totalHeight = y + 10;
+  var centerY = Math.round(totalHeight/2);
+  edgesSvg = edgesSvg.split('__CY__').join(String(centerY));
+
+  var centerSvg = '<g class="svg-node center">'
+    + '<rect x="20" y="'+(centerY-45)+'" width="220" height="90" rx="8" />'
+    + '<text x="130" y="'+(centerY-8)+'" text-anchor="middle" font-size="12.5" font-weight="700">'+esc(app.name)+'</text>'
+    + '<text class="meta" x="130" y="'+(centerY+10)+'" text-anchor="middle" font-size="9.5">'+esc(app.kindTag)+'</text>'
+    + '</g>';
+
+  var svg = '<svg viewBox="0 0 '+(colX+colW+20)+' '+totalHeight+'" role="img" aria-label="'+esc(app.name)+' and its '+totalNodes+' discovered relationships, grouped by team, capability, platform, and application.">'
+    + edgesSvg + centerSvg + nodesSvg + '</svg>';
+
+  return svg;
+}
+
+/* ============================= TABLE (per-app) ============================= */
+
+function buildAppTable(app){
+  var rows = '';
+  KIND_ORDER.forEach(function(kind){
+    var items = app.rel.filter(function(r){ return r.kind === kind; });
+    if(!items.length) return;
+    rows += '<tr class="group-row"><td colspan="5">'+KIND_LABEL[kind]+'</td></tr>';
+    items.forEach(function(r){
+      var confCell = r.status === 'conflict'
+        ? r.conf+'% &middot; '+r.altConf+'%'
+        : r.conf+'%';
+      rows += '<tr class="data-row">'
+        + '<td class="rel-name"><span class="verb">'+esc(r.verb)+' &rarr;</span> '+esc(r.target)+'</td>'
+        + '<td class="mono">'+esc(r.source)+'</td>'
+        + '<td class="mono">'+confCell+'</td>'
+        + '<td>'+pillFor(r.status)+'</td>'
+        + '<td class="mono">'+r.verified+'</td>'
+        + '</tr>';
+    });
+  });
+  return '<div class="table-wrap"><table><thead><tr><th>Relationship</th><th>Source</th><th>Confidence</th><th>Status</th><th>Last verified</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+}
+
+/* ============================= QUEUE ============================= */
+
+function buildQueueCard(app, r, showAppTag){
+  var id = app.id + '-' + r._idx;
+  var head = '<div class="queue-head"><div><span class="queue-title">'+esc(r.verb)+' &rarr; '+esc(r.target)+'</span>'
+    + (showAppTag ? '<div class="queue-app-tag">in '+esc(app.name)+'</div>' : '')
+    + '</div>' + pillFor(r.status) + '</div>';
+
+  var evidence, actions;
+  if(r.status === 'conflict'){
+    evidence = '<p class="queue-evidence"><span class="src">'+esc(r.source)+'</span> — '+r.conf+'% confidence, asserts "'+esc(r.verb)+'". <span class="src">'+esc(r.altSource)+'</span> — '+r.altConf+'% confidence, asserts "'+esc(r.altVerb)+'".</p>';
+    actions = '<div class="queue-actions">'
+      + '<button class="btn btn-sm" data-action="conflict-a" data-app="'+app.id+'" data-idx="'+r._idx+'">Keep '+esc(r.source.split(' ')[0])+': '+esc(r.verb)+'</button>'
+      + '<button class="btn btn-sm btn-ghost" data-action="conflict-b" data-app="'+app.id+'" data-idx="'+r._idx+'">Keep '+esc(r.altSource.split(' ')[0])+': '+esc(r.altVerb)+'</button>'
+      + '</div>';
+  } else {
+    evidence = '<p class="queue-evidence"><span class="src">'+esc(r.source)+'</span> — '+r.conf+'% confidence. Last verified '+r.verified+'.</p>';
+    actions = '<div class="queue-actions">'
+      + '<button class="btn btn-sm" data-action="approve" data-app="'+app.id+'" data-idx="'+r._idx+'">Approve</button>'
+      + '<button class="btn btn-sm btn-ghost" data-action="reject" data-app="'+app.id+'" data-idx="'+r._idx+'">Reject</button>'
+      + '</div>';
   }
 
-  function showResults(){
-    results.hidden = false;
-    resetBtn.hidden = false;
+  return '<div class="queue-card" data-status="'+r.status+'" id="queue-'+id+'">' + head + evidence + actions + '</div>';
+}
+
+function buildQueue(items, showAppTag){
+  if(!items.length) return '<p class="queue-empty">Nothing needs validation — every relationship in scope is confirmed.</p>';
+  return '<div class="queue">' + items.map(function(it){ return buildQueueCard(it.app, it.rel, showAppTag); }).join('') + '</div>';
+}
+
+function pendingItems(scopeApps){
+  var out = [];
+  scopeApps.forEach(function(app){
+    app.rel.forEach(function(r, idx){
+      r._idx = idx;
+      if(r.status === 'pending' || r.status === 'conflict') out.push({app:app, rel:r});
+    });
+  });
+  return out;
+}
+
+/* resolving an item mutates APPS in place, then the caller re-renders */
+function resolveItem(appId, idx, action){
+  var app = APP_BY_ID[appId];
+  var r = app.rel[idx];
+  if(action === 'approve'){ r.status = 'validated'; }
+  else if(action === 'reject'){ r.status = 'rejected'; }
+  else if(action === 'conflict-a'){ r.status = 'validated'; }
+  else if(action === 'conflict-b'){
+    r.status = 'validated';
+    var tmpVerb = r.verb, tmpSource = r.source, tmpConf = r.conf, tmpVerified = r.verified;
+    r.verb = r.altVerb; r.source = r.altSource; r.conf = r.altConf; r.verified = r.altVerified;
+    r.altVerb = tmpVerb; r.altSource = tmpSource; r.altConf = tmpConf; r.altVerified = tmpVerified;
   }
+  computeConnectivity();
+}
+
+document.addEventListener('click', function(e){
+  var btn = e.target.closest('button[data-action]');
+  if(!btn) return;
+  resolveItem(btn.getAttribute('data-app'), parseInt(btn.getAttribute('data-idx'),10), btn.getAttribute('data-action'));
+  if(state.currentApp) renderApp(state.currentApp); else renderEcoResults();
+});
+
+/* ============================= ECOSYSTEM DIAGRAM ============================= */
+
+function buildEcoDiagram(){
+  var nodes = '', edges = '';
+
+  ECO_EDGES.forEach(function(e){
+    var fromApp = APP_BY_ID[e.from], toApp = APP_BY_ID[e.to];
+    var rel = fromApp.rel.filter(function(r){ return r.kind === 'application' && r.target === toApp.name; })[0];
+    var status = rel ? rel.status : 'validated';
+    var cls = 'edge-' + status;
+    if(e.kind === 'line'){
+      edges += '<line class="svg-edge '+cls+'" x1="'+e.fx+'" y1="'+e.fy+'" x2="'+e.tx+'" y2="'+e.ty+'" />';
+    } else {
+      edges += '<polyline class="svg-edge '+cls+'" points="'+e.points+'" />';
+    }
+  });
+
+  Object.keys(ECO_POS).forEach(function(id){
+    var app = APP_BY_ID[id], pos = ECO_POS[id];
+    var dotColor = 'status-dot ' + app.health;
+    nodes += '<g class="svg-node" data-open="'+id+'">'
+      + '<rect x="'+pos.x+'" y="'+pos.y+'" width="'+pos.w+'" height="'+pos.h+'" rx="8" />'
+      + '<text x="'+(pos.x+14)+'" y="'+(pos.y+27)+'" font-size="12.5" font-weight="700">'+esc(app.name)+'</text>'
+      + '<text class="meta" x="'+(pos.x+14)+'" y="'+(pos.y+44)+'" font-size="9.5">'+esc(app.kindTag)+'</text>'
+      + '<circle class="'+dotColor+' leadership-only" cx="'+(pos.x+pos.w-14)+'" cy="'+(pos.y+14)+'" r="5"/>'
+      + '</g>';
+  });
+
+  var shelfLabelY = ECO_POS.figma.y - 16;
+  var w = 900, h = 740;
+  var svg = '<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="Ten Digital Workplace applications: six connected through dependency and integration edges, four standalone with no confirmed integrations.">'
+    + edges
+    + '<text class="svg-shelf-label" x="60" y="'+shelfLabelY+'" font-size="11">STANDALONE APPLICATIONS — NO CONFIRMED INTEGRATIONS</text>'
+    + '<line x1="60" y1="'+(shelfLabelY+10)+'" x2="880" y2="'+(shelfLabelY+10)+'" stroke="var(--border)" stroke-dasharray="3 4" />'
+    + nodes
+    + '</svg>';
+  return svg;
+}
+
+/* ============================= ECOSYSTEM RESULTS RENDER ============================= */
+
+function renderEcoResults(){
+  var totals = computeTotals(APPS);
+  var connectedCount = APPS.filter(function(a){ return a.connectivity === 'connected'; }).length;
+  var standaloneCount = APPS.length - connectedCount;
+  var healthy = APPS.filter(function(a){ return a.health === 'healthy'; }).length;
+  var attention = APPS.filter(function(a){ return a.health === 'attention'; }).length;
+  var risk = APPS.filter(function(a){ return a.health === 'risk'; }).length;
+
+  var statsArchitect = '<div class="stat-grid stat-grid-5 architect-only">'
+    + statTile(APPS.length,'Applications','accent')
+    + statTile(connectedCount,'Connected','accent')
+    + statTile(totals.validated,'Validated relationships','good')
+    + statTile(totals.pending,'Need validation','warn')
+    + statTile(totals.conflict,'Conflicts','bad')
+    + '</div>';
+
+  var statsLeadership = '<div class="stat-grid leadership-only">'
+    + statTile(APPS.length,'Applications','accent')
+    + statTile(connectedCount+' / '+standaloneCount,'Connected / standalone','accent')
+    + statTile(attention+risk,'Need attention','warn')
+    + statTile(risk,'At risk','bad')
+    + '</div>';
+
+  var diagram = '<div class="panel">'
+    + '<p class="panel-title">Ecosystem map</p>'
+    + '<p class="panel-desc architect-only">All 10 applications. Edge style encodes confidence and validation state. Click any application to drill in.</p>'
+    + '<p class="panel-desc leadership-only">All 10 applications, grouped by connectivity. The dot on each application shows its current status. Click any application for its summary.</p>'
+    + '<div class="diagram-wrap" id="ecoDiagramWrap">' + buildEcoDiagram() + '</div>'
+    + '<div class="legend architect-only">'
+      + '<span class="legend-item"><span class="legend-swatch validated"></span>Validated</span>'
+      + '<span class="legend-item"><span class="legend-swatch pending"></span>Needs validation</span>'
+      + '<span class="legend-item"><span class="legend-swatch conflict"></span>Source conflict</span>'
+      + '</div>'
+    + '<div class="legend leadership-only">'
+      + '<span class="legend-item"><span class="legend-dot" style="background:var(--good)"></span>Healthy</span>'
+      + '<span class="legend-item"><span class="legend-dot" style="background:var(--warn)"></span>Needs attention</span>'
+      + '<span class="legend-item"><span class="legend-dot" style="background:var(--bad)"></span>At risk</span>'
+      + '</div>'
+    + '</div>';
+
+  var queueItems = pendingItems(APPS);
+  var queuePanel = '<div class="panel architect-only">'
+    + '<p class="panel-title">Ecosystem validation queue</p>'
+    + '<p class="panel-desc">Every low-confidence or conflicting relationship across the department, in one place.</p>'
+    + buildQueue(queueItems, true)
+    + '</div>';
+
+  var portfolioRows = APPS.map(function(app){
+    var caps = app.rel.filter(function(r){ return r.kind==='capability'; }).map(function(r){ return '<span class="cap-tag">'+esc(r.target)+'</span>'; }).join('');
+    return '<tr class="app-row" data-open="'+app.id+'">'
+      + '<td class="app-name">'+esc(app.name)+'</td>'
+      + '<td class="mono">'+esc(app.kindTag.split(' ')[0])+'</td>'
+      + '<td class="mono">'+(app.connectivity==='connected'?'Connected':'Standalone')+'</td>'
+      + '<td>'+healthPill(app.health)+'</td>'
+      + '<td><div class="cap-tags">'+caps+'</div></td>'
+      + '<td class="mono">'+esc(app.owner)+'</td>'
+      + '</tr>';
+  }).join('');
+  var portfolio = '<div class="panel leadership-only">'
+    + '<p class="panel-title">Portfolio summary</p>'
+    + '<p class="panel-desc">One row per application — status, connectivity, and what it supports.</p>'
+    + '<div class="table-wrap"><table><thead><tr><th>Application</th><th>Type</th><th>Connectivity</th><th>Status</th><th>Capabilities</th><th>Owner</th></tr></thead><tbody>'+portfolioRows+'</tbody></table></div>'
+    + '</div>';
+
+  var results = document.getElementById('ecoResults');
+  results.innerHTML = statsArchitect + statsLeadership + diagram + queuePanel + portfolio;
+  results.hidden = false;
+  document.getElementById('resetBtn').hidden = false;
+
+  wireOpenTargets(results);
+}
+
+function statTile(value,label,tone){
+  return '<div class="stat-tile" data-tone="'+tone+'"><div class="stat-value">'+value+'</div><div class="stat-label">'+label+'</div></div>';
+}
+
+function wireOpenTargets(root){
+  root.querySelectorAll('[data-open]').forEach(function(node){
+    node.addEventListener('click', function(){ openApp(node.getAttribute('data-open')); });
+  });
+}
+
+/* ============================= APP VIEW ============================= */
+
+function openApp(id){
+  state.currentApp = id;
+  document.getElementById('ecosystemView').hidden = true;
+  document.getElementById('appView').hidden = false;
+  renderBreadcrumb();
+  renderApp(id);
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function closeApp(){
+  state.currentApp = null;
+  document.getElementById('appView').hidden = true;
+  document.getElementById('ecosystemView').hidden = false;
+  renderBreadcrumb();
+}
+
+function renderBreadcrumb(){
+  var bc = document.getElementById('breadcrumb');
+  if(!state.currentApp){
+    bc.innerHTML = '<button type="button" id="crumbEcosystem"><span class="current">Digital Workplace Ecosystem</span></button>';
+  } else {
+    var app = APP_BY_ID[state.currentApp];
+    bc.innerHTML = '<button type="button" id="crumbEcosystem">Digital Workplace Ecosystem</button><span class="sep">/</span><span class="current">'+esc(app.name)+'</span>';
+  }
+  document.getElementById('crumbEcosystem').addEventListener('click', closeApp);
+}
+
+function renderApp(id){
+  var app = APP_BY_ID[id];
+  var totals = computeTotals([app]);
+  var caps = app.rel.filter(function(r){ return r.kind==='capability'; }).map(function(r){ return '<span class="cap-tag">'+esc(r.target)+'</span>'; }).join('');
+  var tags = app.tags.map(function(t){ return '<span class="flag-tag">'+esc(t)+'</span>'; }).join('');
+  var queueItems = pendingItems([app]);
+
+  var architectBlock = '<div class="view architect-only">'
+    + '<div class="app-header">'
+      + '<div><h2>'+esc(app.name)+'</h2>'
+        + '<div class="app-header-meta">'
+          + '<span class="mono">'+esc(app.ci)+'</span><span>&middot;</span>'
+          + '<span>'+esc(app.kindTag)+'</span><span>&middot;</span>'
+          + '<span>'+esc(app.owner)+'</span><span>&middot;</span>'
+          + '<span>'+(app.connectivity==='connected'?'Connected':'Standalone')+'</span>'
+        + '</div>'
+      + '</div>'
+      + healthPill(app.health)
+    + '</div>'
+    + '<div class="stat-grid">'
+      + statTile(totals.found,'Relationships found','accent')
+      + statTile(totals.validated,'Validated','good')
+      + statTile(totals.pending,'Need validation','warn')
+      + statTile(totals.conflict,'Conflicts','bad')
+    + '</div>'
+    + '<div class="split-grid">'
+      + '<div class="panel"><p class="panel-title">Relationship map</p><p class="panel-desc">Grouped by team, capability, platform, and application.</p><div class="diagram-wrap">'+buildAppDiagram(app)+'</div></div>'
+      + '<div class="panel"><p class="panel-title">Validation queue</p><p class="panel-desc">Low-confidence or conflicting assertions for this application.</p>'+buildQueue(queueItems,false)+'</div>'
+    + '</div>'
+    + '<div class="panel"><p class="panel-title">Relationship assertions</p><p class="panel-desc">Every row is an assertion, not a fact.</p>'+buildAppTable(app)+'</div>'
+  + '</div>';
+
+  var leadershipBlock = '<div class="view leadership-only">'
+    + '<div class="panel summary-card">'
+      + '<div class="summary-top">'
+        + '<div><p class="summary-name">'+esc(app.name)+'</p><p class="summary-kind">'+esc(app.kindTag)+' &middot; '+(app.connectivity==='connected'?'Connected':'Standalone')+'</p></div>'
+        + healthPill(app.health)
+      + '</div>'
+      + '<p class="summary-blurb">'+esc(app.blurb)+'</p>'
+      + (tags ? '<div class="tag-row">'+tags+'</div>' : '')
+      + '<div class="summary-fact-grid">'
+        + '<div class="summary-fact"><label>Owner</label><div>'+esc(app.owner)+'</div></div>'
+        + '<div class="summary-fact"><label>Capabilities supported</label><div class="cap-tags">'+caps+'</div></div>'
+        + '<div class="summary-fact"><label>Items needing review</label><div>'+(totals.pending+totals.conflict)+'</div></div>'
+      + '</div>'
+    + '</div>'
+    + '<div class="panel"><p class="panel-title">Relationship map</p><p class="panel-desc">How this application connects into the rest of the ecosystem.</p><div class="diagram-wrap">'+buildAppDiagram(app)+'</div></div>'
+  + '</div>';
+
+  var container = document.getElementById('appView');
+  container.innerHTML = architectBlock + leadershipBlock;
+  wireOpenTargets(container);
+}
+
+/* ============================= PIPELINE ANIMATION ============================= */
+
+var STEPS = [
+  {label:'understand', lines:[
+    'Department: Digital Workplace',
+    '10 applications in scope — 6 previously known to integrate, 4 with no confirmed integrations',
+    'Evidence needed: ownership, dependencies, capability mappings, integration touchpoints, validation history'
+  ]},
+  {label:'search', lines:[
+    'Querying ServiceNow CMDB — 9 CI records matched',
+    'Querying GitHub — 7 repositories scanned (CODEOWNERS, service config, webhook config)',
+    'Querying Confluence — 6 architecture pages matched',
+    'Querying SharePoint — 2 design-decision documents matched',
+    'Querying Central — 10 ownership + support records matched'
+  ]},
+  {label:'correlate', lines:[
+    'Resolving canonical identity for each application across sources',
+    'Cross-referencing integration touchpoints between applications',
+    '44 candidate relationships assembled across the department'
+  ]},
+  {label:'build graph', lines:[
+    'Graph: 10 applications · 2 owning teams · 9 capabilities · 2 platforms · 44 relationship assertions'
+  ]},
+  {label:'score', lines:[
+    'Weighting by source authority, corroboration count, and evidence recency',
+    '39 relationships ≥ 85% confidence — auto-validated',
+    '5 relationships below threshold or in conflict — routed for review'
+  ]},
+  {label:'validate', lines:[
+    '4 relationships flagged: single-source or stale evidence',
+    '1 conflict detected: ServiceNow CMDB vs. GitHub disagree on Employee Device Provisioning’s ServiceNow dependency'
+  ]}
+];
+
+var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+var tracelog, stepperEls, runBtn, skipBtn, running = false;
+
+function clearLog(){ tracelog.innerHTML = ''; }
+function appendLine(text, cls){
+  var line = el('div', 'log-line' + (cls ? ' ' + cls : ''));
+  line.innerHTML = '<span class="prompt">›</span><span>'+text+'</span>';
+  tracelog.appendChild(line);
+  tracelog.scrollTop = tracelog.scrollHeight;
+}
+function setStep(i, cls){ stepperEls[i].classList.remove('is-active','is-done'); if(cls) stepperEls[i].classList.add(cls); }
+function resetStepper(){ stepperEls.forEach(function(s){ s.classList.remove('is-active','is-done'); }); }
+
+function runPipeline(instant, done){
+  clearLog(); resetStepper();
+  var stepDelay = instant ? 0 : 420, lineDelay = instant ? 0 : 120, t = 0;
+  STEPS.forEach(function(step, si){
+    (function(si, step){
+      setTimeout(function(){
+        setStep(si,'is-active');
+        appendLine(step.label.toUpperCase(),'marker');
+        step.lines.forEach(function(text, li){ setTimeout(function(){ appendLine(text); }, li*lineDelay); });
+      }, t);
+    })(si, step);
+    t += stepDelay + step.lines.length*lineDelay;
+  });
+  setTimeout(function(){
+    stepperEls.forEach(function(s){ s.classList.remove('is-active'); s.classList.add('is-done'); });
+    appendLine('Discovery complete — 44 relationships found across 10 applications.','final');
+    if(done) done();
+  }, t);
+}
+
+/* ============================= INIT ============================= */
+
+document.addEventListener('DOMContentLoaded', function(){
+  tracelog = document.getElementById('tracelog');
+  stepperEls = Array.prototype.slice.call(document.querySelectorAll('.step'));
+  runBtn = document.getElementById('runBtn');
+  skipBtn = document.getElementById('skipBtn');
 
   runBtn.addEventListener('click', function(){
     if(running) return;
-    running = true;
-    runBtn.disabled = true;
-    skipBtn.disabled = true;
+    running = true; runBtn.disabled = true; skipBtn.disabled = true;
     runPipeline(reduceMotion, function(){
-      running = false;
-      runBtn.disabled = false;
-      runBtn.textContent = 'Run again';
-      showResults();
+      running = false; runBtn.disabled = false; runBtn.textContent = 'Run again';
+      renderEcoResults();
+    });
+  });
+  skipBtn.addEventListener('click', function(){
+    if(running) return;
+    runBtn.disabled = false; runBtn.textContent = 'Run again';
+    runPipeline(true, renderEcoResults);
+  });
+
+  document.getElementById('crumbEcosystem').addEventListener('click', closeApp);
+
+  document.getElementById('personaToggle').addEventListener('click', function(e){
+    var btn = e.target.closest('button[data-persona-btn]');
+    if(!btn) return;
+    state.persona = btn.getAttribute('data-persona-btn');
+    document.body.setAttribute('data-persona', state.persona);
+    Array.prototype.slice.call(document.querySelectorAll('[data-persona-btn]')).forEach(function(b){
+      b.classList.toggle('is-active', b === btn);
     });
   });
 
-  skipBtn.addEventListener('click', function(){
-    if(running) return;
-    runBtn.disabled = false;
-    runBtn.textContent = 'Run again';
-    runPipeline(true, showResults);
-  });
+  document.getElementById('resetBtn').addEventListener('click', function(){ location.reload(); });
 
-  // ---- validation queue interactivity ----
-  var state = {
-    9:  { edge:'edge-9',  node:'node-9',  row:'row-9',  status:'pending' },
-    10: { edge:'edge-10', node:'node-10', row:'row-10', status:'conflict' },
-    13: { edge:'edge-13', node:'node-13', row:'row-13', status:'pending' },
-    14: { edge:'edge-14', node:'node-14', row:'row-14', status:'pending' }
-  };
-
-  var statValidated = document.getElementById('statValidated');
-  var statPending = document.getElementById('statPending');
-  var statConflict = document.getElementById('statConflict');
-
-  function setEdgeClass(id, cls){
-    var el = document.getElementById(id);
-    el.classList.remove('edge-validated','edge-pending','edge-conflict','edge-rejected');
-    el.classList.add(cls);
-  }
-  function clearNodeFlag(id){
-    var el = document.getElementById(id);
-    el.classList.remove('node-pending','node-conflict');
-  }
-
-  function resolveQueueCard(rid, outcome, resolutionText){
-    var card = document.getElementById('queue-' + rid);
-    card.dataset.status = 'resolved';
-    var actions = card.querySelector('.queue-actions');
-    if(actions) actions.remove();
-    var pill = card.querySelector('.pill');
-    pill.className = 'pill ' + (outcome === 'rejected' ? 'pill-rejected' : 'pill-validated');
-    pill.textContent = outcome === 'rejected' ? 'Rejected' : 'Validated';
-    var note = document.createElement('p');
-    note.className = 'queue-resolution';
-    note.textContent = resolutionText;
-    card.appendChild(note);
-  }
-
-  document.getElementById('queue').addEventListener('click', function(e){
-    var btn = e.target.closest('button[data-action]');
-    if(!btn) return;
-    var id = btn.getAttribute('data-id');
-    var action = btn.getAttribute('data-action');
-    var s = state[id];
-    if(!s || s.status !== 'pending' && s.status !== 'conflict') return;
-
-    var rowStatus = document.getElementById('rowStatus-' + id);
-    var rowConf = document.getElementById('rowConf-' + id);
-
-    if(action === 'approve'){
-      setEdgeClass(s.edge, 'edge-validated');
-      clearNodeFlag(s.node);
-      rowStatus.innerHTML = '<span class="pill pill-validated">Validated</span>';
-      rowConf.textContent = 'Confirmed';
-      resolveQueueCard(id, 'validated', '✓ Approved — added to validated relationships.');
-      statPending.textContent = Math.max(0, parseInt(statPending.textContent,10) - 1);
-      statValidated.textContent = parseInt(statValidated.textContent,10) + 1;
-      s.status = 'resolved';
-    } else if(action === 'reject'){
-      setEdgeClass(s.edge, 'edge-rejected');
-      clearNodeFlag(s.node);
-      rowStatus.innerHTML = '<span class="pill pill-rejected">Rejected</span>';
-      rowConf.textContent = '—';
-      resolveQueueCard(id, 'rejected', '✕ Rejected — excluded from the architecture graph.');
-      statPending.textContent = Math.max(0, parseInt(statPending.textContent,10) - 1);
-      s.status = 'resolved';
-    } else if(action === 'conflict-a'){
-      setEdgeClass(s.edge, 'edge-validated');
-      clearNodeFlag(s.node);
-      rowStatus.innerHTML = '<span class="pill pill-validated">Validated</span>';
-      rowConf.textContent = '91%';
-      resolveQueueCard(id, 'validated', '✓ Resolved — kept ServiceNow CMDB assertion (depends on).');
-      statConflict.textContent = Math.max(0, parseInt(statConflict.textContent,10) - 1);
-      statValidated.textContent = parseInt(statValidated.textContent,10) + 1;
-      s.status = 'resolved';
-    } else if(action === 'conflict-b'){
-      setEdgeClass(s.edge, 'edge-validated');
-      clearNodeFlag(s.node);
-      rowStatus.innerHTML = '<span class="pill pill-validated">Validated</span>';
-      rowConf.textContent = '74%';
-      resolveQueueCard(id, 'validated', '✓ Resolved — kept GitHub assertion (integrates with).');
-      statConflict.textContent = Math.max(0, parseInt(statConflict.textContent,10) - 1);
-      statValidated.textContent = parseInt(statValidated.textContent,10) + 1;
-      s.status = 'resolved';
-    }
-  });
-
-  resetBtn.addEventListener('click', function(){
-    location.reload();
-  });
+  document.body.setAttribute('data-persona','architect');
+});
 
 })();
 </script>
